@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rules Browser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0f0f12;
+      --bg-secondary: #18181c;
+      --bg-tertiary: #222228;
+      --border: #2a2a32;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a6;
+      --text-muted: #6b6b78;
+      --accent: #7c6ef6;
+      --accent-hover: #9389f8;
+      --accent-muted: rgba(124, 110, 246, 0.15);
+      --success: #4ade80;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    header .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-item .value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .stat-item .label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .author-credit {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 20px;
+    }
+
+    .author-credit a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .author-credit a:hover {
+      text-decoration: underline;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border-color: var(--text-muted);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-muted);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 24px;
+      max-width: 400px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .search-box::before {
+      content: "⌕";
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Tags view */
+    .tags-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .tag-widget {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tag-widget:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .tag-widget .name {
+      font-weight: 500;
+      color: var(--text-primary);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tag-widget .count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      background: var(--accent-muted);
+      color: var(--accent);
+      border-radius: 20px;
+      margin-left: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Prompts list view */
+    .prompts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .prompt-row:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .prompt-row .info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .prompt-row .title {
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .prompt-row .tags-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .prompt-row .tag-pill {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border-radius: 4px;
+    }
+
+    /* Detail view */
+    .detail-view {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .detail-header {
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-header h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .detail-header .category {
+      display: inline-block;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      background: var(--accent-muted);
+      color: var(--accent);
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .detail-header .description {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .detail-content {
+      padding: 28px;
+    }
+
+    .detail-content .content-block {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .detail-content .content-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .detail-content .tags-section {
+      margin-top: 24px;
+    }
+
+    .detail-content .tags-section .tag-pill {
+      display: inline-block;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      margin-bottom: 8px;
+    }
+
+    .breadcrumb {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .breadcrumb span {
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .breadcrumb span:hover {
+      text-decoration: underline;
+    }
+
+    .breadcrumb .separator {
+      color: var(--text-muted);
+      margin: 0 8px;
+    }
+
+    .breadcrumb .current {
+      color: var(--text-primary);
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>Rules</h1>
+          <p class="subtitle">Browse prompts by tag</p>
+          <div id="stats-bar" class="stats-bar"></div>
+          <p class="author-credit"><a href="https://www.imhashir.com" target="_blank" rel="noopener">imhashir</a></p>
+        </div>
+      </div>
+    </header>
+
+    <div id="view-tags" class="view active">
+      <div class="search-box">
+        <input type="text" id="tag-search" placeholder="Search tags...">
+      </div>
+      <div id="tags-grid" class="tags-grid"></div>
+    </div>
+
+    <div id="view-prompts" class="view">
+      <div class="breadcrumb">
+        <span id="breadcrumb-tag">Tags</span>
+        <span class="separator">›</span>
+        <span id="breadcrumb-current">Prompts</span>
+      </div>
+      <div class="search-box">
+        <input type="text" id="prompt-search" placeholder="Search prompts...">
+      </div>
+      <div id="prompts-list" class="prompts-list"></div>
+    </div>
+
+    <div id="view-detail" class="view">
+      <div class="breadcrumb">
+        <span id="breadcrumb-tag-2">Tags</span>
+        <span class="separator">›</span>
+        <span id="breadcrumb-prompts">Prompts</span>
+        <span class="separator">›</span>
+        <span id="breadcrumb-detail" class="current">Detail</span>
+      </div>
+      <div id="detail-container" class="detail-view"></div>
+    </div>
+  </div>
+
+  <script>
+    let data = null;
+    let currentTag = null;
+    let currentSlug = null;
+
+    async function loadData() {
+      try {
+        const res = await fetch('./neura_rules.json');
+        data = await res.json();
+        init();
+      } catch (e) {
+        document.body.innerHTML = `
+          <div style="padding: 48px; text-align: center; font-family: sans-serif;">
+            <h2 style="margin-bottom: 16px;">Could not load data</h2>
+            <p style="color: #6b6b78; margin-bottom: 24px;">Run a local server from the results directory:</p>
+            <code style="display: block; padding: 16px; background: #222; border-radius: 8px; margin-bottom: 24px;">python -m http.server 8000</code>
+            <p style="color: #6b6b78;">Then open <a href="http://localhost:8000" style="color: #7c6ef6;">http://localhost:8000</a></p>
+          </div>
+        `;
+      }
+    }
+
+    function init() {
+      renderStats();
+      renderTagsView();
+      setupTagSearch();
+      setupPromptSearch();
+      setupBreadcrumbs();
+    }
+
+    function renderStats() {
+      const rules = data.rules || {};
+      const tagIndex = data.tag_index || {};
+      const categories = data.metadata?.categories || [];
+      const totalPrompts = Object.keys(rules).length;
+      const totalTags = Object.keys(tagIndex).length;
+      const totalCategories = categories.length;
+
+      document.getElementById('stats-bar').innerHTML = `
+        <div class="stat-item">
+          <span class="value">${totalPrompts}</span>
+          <span class="label">Prompts</span>
+        </div>
+        <div class="stat-item">
+          <span class="value">${totalTags}</span>
+          <span class="label">Technologies</span>
+        </div>
+        <div class="stat-item">
+          <span class="value">${totalCategories}</span>
+          <span class="label">Categories</span>
+        </div>
+      `;
+    }
+
+    function getTagCounts() {
+      const counts = {};
+      const tagIndex = data.tag_index || {};
+      for (const [tag, slugs] of Object.entries(tagIndex)) {
+        counts[tag] = (slugs && slugs.length) || 0;
+      }
+      return counts;
+    }
+
+    function renderTagsView(filter = '') {
+      const counts = getTagCounts();
+      const tags = Object.entries(counts)
+        .filter(([tag]) => !filter || tag.toLowerCase().includes(filter.toLowerCase()))
+        .sort((a, b) => b[1] - a[1]);
+
+      const grid = document.getElementById('tags-grid');
+      if (tags.length === 0) {
+        grid.innerHTML = '<div class="empty-state"><p>No tags match your search</p></div>';
+        return;
+      }
+
+      grid.innerHTML = tags.map(([tag, count]) => `
+        <div class="tag-widget" data-tag="${escapeHtml(tag)}">
+          <span class="name">${escapeHtml(tag)}</span>
+          <span class="count">${count}</span>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.tag-widget').forEach(el => {
+        el.addEventListener('click', () => openTag(el.dataset.tag));
+      });
+    }
+
+    function openTag(tag) {
+      currentTag = tag;
+      currentSlug = null;
+      showView('view-prompts');
+      renderPromptsList();
+      updateBreadcrumbs();
+    }
+
+    function getPromptsForTag(tag) {
+      const tagIndex = data.tag_index || {};
+      const slugs = tagIndex[tag] || [];
+      const rules = data.rules || {};
+      return slugs
+        .map(slug => rules[slug])
+        .filter(Boolean);
+    }
+
+    function renderPromptsList(filter = '') {
+      const prompts = getPromptsForTag(currentTag);
+      const filtered = !filter
+        ? prompts
+        : prompts.filter(p => {
+            const q = filter.toLowerCase();
+            return (p.title && p.title.toLowerCase().includes(q)) ||
+                   (p.description && p.description.toLowerCase().includes(q)) ||
+                   (p.tags && p.tags.some(t => t.toLowerCase().includes(q)));
+          });
+
+      const list = document.getElementById('prompts-list');
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty-state"><p>No prompts match your search</p></div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => `
+        <div class="prompt-row" data-slug="${escapeHtml(p.slug)}">
+          <div class="info">
+            <div class="title">${escapeHtml(p.title || 'Untitled')}</div>
+            <div class="tags-inline">
+              ${(p.tags || []).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.prompt-row').forEach(el => {
+        el.addEventListener('click', () => openDetail(el.dataset.slug));
+      });
+    }
+
+    function openDetail(slug) {
+      currentSlug = slug;
+      showView('view-detail');
+      renderDetail();
+      updateBreadcrumbs();
+    }
+
+    function renderDetail() {
+      const rule = data.rules[currentSlug];
+      if (!rule) return;
+
+      const container = document.getElementById('detail-container');
+      container.innerHTML = `
+        <div class="detail-header">
+          ${rule.category ? `<span class="category">${escapeHtml(rule.category)}</span>` : ''}
+          <h2>${escapeHtml(rule.title || 'Untitled')}</h2>
+          ${rule.description ? `<p class="description">${escapeHtml(rule.description)}</p>` : ''}
+        </div>
+        <div class="detail-content">
+          <div class="content-label">Content</div>
+          <div class="content-block">${escapeHtml(rule.content || '')}</div>
+          ${(rule.tags && rule.tags.length) ? `
+            <div class="tags-section">
+              <div class="content-label">Tags</div>
+              ${rule.tags.map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function showView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    function setupTagSearch() {
+      document.getElementById('tag-search').addEventListener('input', (e) => {
+        renderTagsView(e.target.value);
+      });
+    }
+
+    function setupPromptSearch() {
+      document.getElementById('prompt-search').addEventListener('input', (e) => {
+        renderPromptsList(e.target.value);
+      });
+    }
+
+    function setupBreadcrumbs() {
+      const goTags = () => { currentTag = null; currentSlug = null; showView('view-tags'); renderTagsView(document.getElementById('tag-search').value); updateBreadcrumbs(); };
+      const goPrompts = () => { if (currentTag) { currentSlug = null; showView('view-prompts'); renderPromptsList(document.getElementById('prompt-search').value); updateBreadcrumbs(); } };
+
+      document.getElementById('breadcrumb-tag').onclick = goTags;
+      document.getElementById('breadcrumb-tag-2').onclick = goTags;
+      document.getElementById('breadcrumb-prompts').onclick = goPrompts;
+    }
+
+    function updateBreadcrumbs() {
+      document.getElementById('breadcrumb-current').textContent = currentTag || 'Prompts';
+      const detailTitle = currentSlug && data?.rules?.[currentSlug] ? data.rules[currentSlug].title : 'Detail';
+      document.getElementById('breadcrumb-detail').textContent = detailTitle.length > 50 ? detailTitle.slice(0, 47) + '...' : detailTitle;
+      document.getElementById('breadcrumb-prompts').textContent = currentTag || 'Prompts';
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
